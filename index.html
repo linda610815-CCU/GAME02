@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MattSue 遊戲中心</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        /* Modal 動畫 */
+        .modal {
+            transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+        }
+        .modal-active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-inactive {
+            opacity: 0;
+            visibility: hidden;
+        }
+        iframe {
+            border: none;
+            width: 100%;
+            height: 100%;
+        }
+        /* 音樂按鈕動畫 */
+        .music-playing svg {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col overflow-hidden">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md z-10 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center justify-center bg-indigo-600 rounded-lg p-2 mr-3">
+                        <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2 1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5" />
+                        </svg>
+                    </div>
+                    <span class="text-2xl font-bold text-gray-800 tracking-wide">MattSue 遊戲中心</span>
+                </div>
+                
+                <!-- Navbar Right Side -->
+                <div class="flex items-center space-x-4">
+                    <!-- Music Toggle Button -->
+                    <button id="musicToggle" onclick="toggleMusic()" class="flex items-center space-x-2 px-3 py-2 rounded-full bg-gray-100 hover:bg-indigo-50 text-gray-600 hover:text-indigo-600 transition-colors focus:outline-none">
+                        <div id="musicIconWrapper">
+                            <!-- Icon: Music Off (Default) -->
+                            <svg id="iconMusicOff" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" clip-rule="evenodd" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                            </svg>
+                            <!-- Icon: Music On (Hidden) -->
+                            <svg id="iconMusicOn" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                            </svg>
+                        </div>
+                        <span id="musicText" class="text-sm font-medium hidden sm:block">播放音樂</span>
+                    </button>
+                    
+                    <span class="hidden md:block text-sm text-gray-500 border-l pl-4 border-gray-300">選擇遊戲開始冒險</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area (Scrollable) -->
+    <main class="flex-grow overflow-y-auto p-4 sm:p-8 relative z-0">
+        <div class="max-w-7xl mx-auto">
+            
+            <div class="text-center mb-10">
+                <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-3">歡迎回來！</h1>
+                <p class="text-lg text-gray-600">今天想挑戰哪一款遊戲？</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                
+                <!-- Card 1: Dobble -->
+                <!-- 注意：Canva 網站有時會阻擋 iframe 內嵌，如果遇到此情況，使用者需點擊 Modal 內的外部連結 -->
+                <div onclick="openGame('https://mattsue.my.canva.site/dobble/', 'Dobble 哆寶', 'purple')" 
+                     class="bg-white rounded-2xl overflow-hidden shadow-lg border border-gray-100 card-hover h-full flex flex-col group">
+                    <div class="h-48 bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity"></div>
+                        <svg class="w-24 h-24 text-white drop-shadow-lg transform group-hover:scale-110 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                    </div>
+                    <div class="p-6 flex-grow flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-xl font-bold text-gray-900 group-hover:text-purple-600 transition-colors">Dobble 哆寶</h3>
+                            <span class="px-2 py-1 text-xs font-bold bg-purple-100 text-purple-700 rounded-full uppercase tracking-wider">反應力</span>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-6 flex-grow">
+                            考驗你的觀察力與反應速度，快速找出相同的圖案！適合派對與休閒時光。
+                        </p>
+                        <button class="w-full bg-purple-50 text-purple-700 font-bold py-3 rounded-xl hover:bg-purple-600 hover:text-white transition-colors flex items-center justify-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            開始遊玩
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 2: Light Game -->
+                <div onclick="openGame('https://mattsue1003.github.io/lightgame/', 'Light Game', 'orange')" 
+                     class="bg-white rounded-2xl overflow-hidden shadow-lg border border-gray-100 card-hover h-full flex flex-col group">
+                    <div class="h-48 bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity"></div>
+                        <svg class="w-24 h-24 text-white drop-shadow-lg transform group-hover:scale-110 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                    </div>
+                    <div class="p-6 flex-grow flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-xl font-bold text-gray-900 group-hover:text-orange-600 transition-colors">Light Game</h3>
+                            <span class="px-2 py-1 text-xs font-bold bg-orange-100 text-orange-700 rounded-full uppercase tracking-wider">益智解謎</span>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-6 flex-grow">
+                            點亮智慧的光芒，挑戰有趣的燈光開關邏輯。你需要把所有的燈都點亮！
+                        </p>
+                        <button class="w-full bg-orange-50 text-orange-700 font-bold py-3 rounded-xl hover:bg-orange-600 hover:text-white transition-colors flex items-center justify-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            開始遊玩
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 3: Arrow -->
+                <div onclick="openGame('https://mattsue1003.github.io/arrow/', 'Arrow 箭頭遊戲', 'green')" 
+                     class="bg-white rounded-2xl overflow-hidden shadow-lg border border-gray-100 card-hover h-full flex flex-col group">
+                    <div class="h-48 bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity"></div>
+                        <svg class="w-24 h-24 text-white drop-shadow-lg transform group-hover:scale-110 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        </svg>
+                    </div>
+                    <div class="p-6 flex-grow flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-xl font-bold text-gray-900 group-hover:text-emerald-600 transition-colors">Arrow 箭頭</h3>
+                            <span class="px-2 py-1 text-xs font-bold bg-green-100 text-green-700 rounded-full uppercase tracking-wider">邏輯思維</span>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-6 flex-grow">
+                            跟隨箭頭的指引，這是一個測試你方向感與邏輯推演能力的遊戲。
+                        </p>
+                        <button class="w-full bg-green-50 text-green-700 font-bold py-3 rounded-xl hover:bg-emerald-600 hover:text-white transition-colors flex items-center justify-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            開始遊玩
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="mt-12 text-center text-gray-400 text-sm pb-8">
+                &copy; 2024 MattSue Games Collection. All rights reserved.
+            </div>
+        </div>
+    </main>
+
+    <!-- Game Modal (Full Screen Overlay) -->
+    <div id="gameModal" class="fixed inset-0 z-50 modal-inactive flex flex-col bg-gray-900">
+        <!-- Modal Header -->
+        <div id="modalHeader" class="bg-gray-800 text-white px-4 py-3 flex justify-between items-center shadow-lg z-10">
+            <div class="flex items-center space-x-4">
+                <button onclick="closeGame()" class="text-gray-300 hover:text-white hover:bg-gray-700 p-2 rounded-lg transition-colors flex items-center">
+                    <svg class="w-5 h-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    返回選單
+                </button>
+                <h2 id="modalTitle" class="text-lg font-bold truncate max-w-[200px] sm:max-w-md">遊戲標題</h2>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+                <a id="externalLink" href="#" target="_blank" class="hidden sm:flex items-center text-sm text-gray-400 hover:text-white transition-colors px-3 py-1 rounded border border-gray-600 hover:border-gray-400">
+                    <span class="mr-1">新視窗開啟</span>
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+
+        <!-- Modal Body (Iframe) -->
+        <div class="flex-grow relative bg-black w-full h-full">
+            <!-- Loading Spinner -->
+            <div id="loadingSpinner" class="absolute inset-0 flex flex-col items-center justify-center text-white">
+                <svg class="animate-spin h-10 w-10 mb-4 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <p>正在載入遊戲...</p>
+            </div>
+            
+            <iframe id="gameFrame" src="" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+            
+            <!-- Error / Blocked message fallback -->
+            <div id="embedError" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-gray-900 text-white p-8 text-center z-20">
+                <svg class="w-16 h-16 text-gray-500 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <h3 class="text-xl font-bold mb-2">無法在頁面內載入遊戲</h3>
+                <p class="text-gray-400 mb-6">此遊戲可能設定了安全性限制，不允許被內嵌。</p>
+                <a id="errorLink" href="#" target="_blank" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                    點此開啟遊戲網站
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden YouTube Player Container -->
+    <div id="bg-music-player" class="hidden"></div>
+
+    <script>
+        // --- Game Modal Logic ---
+        const modal = document.getElementById('gameModal');
+        const frame = document.getElementById('gameFrame');
+        const modalTitle = document.getElementById('modalTitle');
+        const externalLink = document.getElementById('externalLink');
+        const errorLink = document.getElementById('errorLink');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const embedError = document.getElementById('embedError');
+
+        function openGame(url, title, colorTheme) {
+            modalTitle.innerText = title;
+            externalLink.href = url;
+            errorLink.href = url;
+            
+            modal.classList.remove('modal-inactive');
+            modal.classList.add('modal-active');
+            
+            loadingSpinner.style.display = 'flex';
+            embedError.classList.add('hidden');
+            frame.style.opacity = '0';
+            
+            frame.src = url;
+
+            frame.onload = function() {
+                loadingSpinner.style.display = 'none';
+                frame.style.opacity = '1';
+            };
+        }
+
+        function closeGame() {
+            modal.classList.remove('modal-active');
+            modal.classList.add('modal-inactive');
+            frame.src = '';
+        }
+
+        // --- YouTube Music Logic ---
+        var player;
+        var isMusicPlaying = false;
+        
+        // 1. Load YouTube IFrame API Code asynchronously
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        // 2. Initialize Player
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('bg-music-player', {
+                height: '0',
+                width: '0',
+                videoId: 'mfWp3c-MpVU', // Provided Video ID
+                playerVars: {
+                    'autoplay': 0, // No auto-play to respect browser policy
+                    'controls': 0,
+                    'loop': 1,
+                    'playlist': 'mfWp3c-MpVU' // Required for loop to work
+                },
+                events: {
+                    'onReady': onPlayerReady
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            // Player is ready, but we wait for user to click button
+            // Set volume to a reasonable level
+            event.target.setVolume(50);
+        }
+
+        // 3. Toggle Button Logic
+        function toggleMusic() {
+            const btn = document.getElementById('musicToggle');
+            const iconWrapper = document.getElementById('musicIconWrapper');
+            const iconOff = document.getElementById('iconMusicOff');
+            const iconOn = document.getElementById('iconMusicOn');
+            const text = document.getElementById('musicText');
+
+            if (!player) return;
+
+            if (isMusicPlaying) {
+                // Pause
+                player.pauseVideo();
+                isMusicPlaying = false;
+                
+                // Update UI
+                iconOff.classList.remove('hidden');
+                iconOn.classList.add('hidden');
+                text.innerText = "播放音樂";
+                btn.classList.remove('text-indigo-600', 'bg-indigo-50', 'music-playing');
+                btn.classList.add('text-gray-600', 'bg-gray-100');
+            } else {
+                // Play
+                player.playVideo();
+                isMusicPlaying = true;
+                
+                // Update UI
+                iconOff.classList.add('hidden');
+                iconOn.classList.remove('hidden');
+                text.innerText = "暫停音樂";
+                btn.classList.remove('text-gray-600', 'bg-gray-100');
+                btn.classList.add('text-indigo-600', 'bg-indigo-50', 'music-playing');
+            }
+        }
+    </script>
+</body>
+</html>
